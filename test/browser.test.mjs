@@ -413,8 +413,9 @@ await test('Snigelpost: two players trade turns through the server', async () =>
       const sub = { endpoint: 'https://push.example.test/' + Math.random().toString(36).slice(2), toJSON() { return { endpoint: this.endpoint, keys: { p256dh: 'BPUBKEY', auth: 'AUTH' } }; } };
       let current = null;
       PushManager.prototype.getSubscription = async () => current;
-      PushManager.prototype.subscribe = async () => { current = sub; return sub; };
-      Object.defineProperty(Notification, 'permission', { get: () => 'granted' });
+      let permission = 'default'; // not asked yet: with 'granted' the game subscribes by itself at start and #btn-push may never show
+      PushManager.prototype.subscribe = async () => { permission = 'granted'; current = sub; return sub; };
+      Object.defineProperty(Notification, 'permission', { get: () => permission });
     });
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
